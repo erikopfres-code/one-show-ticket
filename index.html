@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>ワンショー・チケット</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#16233F;
+    --navy-deep:#0E1830;
+    --gold:#E8A93E;
+    --gold-soft:#F4CE8A;
+    --cream:#F7F1E3;
+    --red:#C1443C;
+    --teal:#4E7C71;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(232,169,62,0.10), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(78,124,113,0.14), transparent 50%),
+      var(--navy-deep);
+    font-family:'Inter',sans-serif;
+    color:var(--cream);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .stage{
+    width:100%;
+    max-width:520px;
+  }
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--gold-soft);
+    text-align:center;
+    margin-bottom:10px;
+    opacity:0.85;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(28px,6vw,38px);
+    text-align:center;
+    margin:0 0 6px;
+    color:var(--cream);
+  }
+  .sub{
+    text-align:center;
+    font-size:14px;
+    color:#C7CEDD;
+    margin:0 0 28px;
+    line-height:1.5;
+  }
+
+  /* --- Ticket card --- */
+  .ticket{
+    position:relative;
+    background:linear-gradient(180deg,#1C2C4E,#182545);
+    border-radius:18px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(232,169,62,0.15);
+    overflow:hidden;
+  }
+  .ticket-top{
+    padding:28px 26px 22px;
+  }
+  .stub-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin:0 0 18px;
+  }
+  .stub-row .line{
+    flex:1;
+    height:1px;
+    background:repeating-linear-gradient(90deg, rgba(232,169,62,0.5) 0 6px, transparent 6px 12px);
+  }
+  .stub-label{
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    white-space:nowrap;
+  }
+
+  label.field-label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    color:var(--gold-soft);
+    margin-bottom:8px;
+  }
+  input[type=text]{
+    width:100%;
+    padding:14px 16px;
+    border-radius:10px;
+    border:1.5px solid rgba(232,169,62,0.35);
+    background:rgba(255,255,255,0.04);
+    color:var(--cream);
+    font-size:15px;
+    font-family:'Inter',sans-serif;
+    outline:none;
+    transition:border-color .15s, background .15s;
+  }
+  input[type=text]::placeholder{color:#8892A8;}
+  input[type=text]:focus{
+    border-color:var(--gold);
+    background:rgba(255,255,255,0.07);
+  }
+  input[type=text]:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+
+  .error{
+    color:var(--red);
+    font-size:13px;
+    margin-top:8px;
+    min-height:16px;
+  }
+
+  .perforation{
+    position:relative;
+    height:0;
+    border-top:2px dashed rgba(232,169,62,0.3);
+    margin:0 26px;
+  }
+  .perforation::before,.perforation::after{
+    content:"";
+    position:absolute;
+    top:-11px;
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    background:var(--navy-deep);
+  }
+  .perforation::before{left:-37px;}
+  .perforation::after{right:-37px;}
+
+  .ticket-bottom{
+    padding:20px 26px 26px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+  }
+  .admit-one{
+    font-family:'Fraunces',serif;
+    font-size:13px;
+    color:#9FA8C0;
+    line-height:1.4;
+  }
+  .admit-one b{color:var(--gold-soft); font-weight:600;}
+
+  button.play-btn{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:15px;
+    color:var(--navy-deep);
+    background:linear-gradient(180deg,var(--gold-soft),var(--gold));
+    border:none;
+    border-radius:999px;
+    padding:13px 26px;
+    cursor:pointer;
+    box-shadow:0 6px 16px rgba(232,169,62,0.3);
+    transition:transform .12s ease, box-shadow .12s ease;
+    white-space:nowrap;
+  }
+  button.play-btn:hover{transform:translateY(-1px); box-shadow:0 8px 20px rgba(232,169,62,0.4);}
+  button.play-btn:active{transform:translateY(0);}
+  button.play-btn:disabled{opacity:0.5; cursor:not-allowed; transform:none;}
+  button.play-btn:focus-visible{outline:2px solid var(--cream); outline-offset:3px;}
+
+  /* --- Player view --- */
+  .player-wrap{display:none;}
+  .curtain-frame{
+    background:var(--navy-deep);
+    border-radius:18px;
+    padding:12px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(232,169,62,0.15);
+  }
+  .now-showing{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-size:11px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--gold);
+    padding:6px 0 12px;
+  }
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse 1.4s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+  .player-box{
+    position:relative;
+    width:100%;
+    aspect-ratio:16/9;
+    border-radius:10px;
+    overflow:hidden;
+    background:#000;
+  }
+  #yt-player{position:absolute; inset:0; width:100%; height:100%;}
+
+  .stop-row{
+    display:flex;
+    justify-content:center;
+    padding-top:16px;
+  }
+  button.stop-btn{
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    font-weight:600;
+    color:#C7CEDD;
+    background:transparent;
+    border:1px solid rgba(199,206,221,0.3);
+    border-radius:999px;
+    padding:9px 18px;
+    cursor:pointer;
+  }
+  button.stop-btn:hover{border-color:var(--red); color:var(--red);}
+
+  /* --- End view --- */
+  .end-wrap{display:none; text-align:center;}
+  .end-card{
+    background:linear-gradient(180deg,#1C2C4E,#182545);
+    border-radius:18px;
+    padding:44px 30px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(232,169,62,0.15);
+  }
+  .end-stamp{
+    display:inline-block;
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:12px;
+    letter-spacing:0.14em;
+    color:var(--red);
+    border:2px solid var(--red);
+    border-radius:8px;
+    padding:5px 12px;
+    transform:rotate(-4deg);
+    margin-bottom:18px;
+  }
+  .end-title{
+    font-family:'Fraunces',serif;
+    font-size:26px;
+    font-weight:600;
+    margin:0 0 10px;
+  }
+  .end-sub{
+    font-size:14px;
+    color:#C7CEDD;
+    margin:0 0 28px;
+    line-height:1.6;
+  }
+
+  .footnote{
+    text-align:center;
+    font-size:12px;
+    color:#6E7996;
+    margin-top:22px;
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="eyebrow">きょうの上映</div>
+  <h1>ワンショー・チケット</h1>
+  <p class="sub">動画のリンクを貼ると、その1本だけ上映します。<br>終わったら自動で幕が下ります。</p>
+
+  <!-- INPUT VIEW -->
+  <div id="input-view" class="ticket">
+    <div class="ticket-top">
+      <div class="stub-row">
+        <span class="stub-label">ADMIT ONE</span>
+        <span class="line"></span>
+        <span class="stub-label">No. 001</span>
+      </div>
+      <label class="field-label" for="url-input">YouTubeのリンク</label>
+      <input type="text" id="url-input" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+      <div class="error" id="error-msg"></div>
+    </div>
+    <div class="perforation"></div>
+    <div class="ticket-bottom">
+      <div class="admit-one">この券は<br><b>1回・1本限り</b>有効</div>
+      <button class="play-btn" id="play-btn">上映をはじめる ▶</button>
+    </div>
+  </div>
+
+  <!-- PLAYER VIEW -->
+  <div id="player-view" class="player-wrap">
+    <div class="curtain-frame">
+      <div class="now-showing"><span class="dot"></span> NOW SHOWING</div>
+      <div class="player-box" id="player-box"></div>
+      <div class="stop-row">
+        <button class="stop-btn" id="stop-btn">上映をやめる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- END VIEW -->
+  <div id="end-view" class="end-wrap">
+    <div class="end-card">
+      <div class="end-stamp">USED · 使用済み</div>
+      <h2 class="end-title">おしまい</h2>
+      <p class="end-sub">きょうの上映はこれで終わりです。<br>また今度、見てね。</p>
+      <button class="play-btn" id="new-ticket-btn">新しいチケットを出す</button>
+    </div>
+  </div>
+
+  <p class="footnote">保護者の方へ：動画終了と同時にプレーヤーを閉じることで、YouTubeの「次のおすすめ動画」画面が表示される前に遮断しています。YouTube側の仕様により関連動画表示を100%保証するものではありません。</p>
+</div>
+
+<script>
+  let player = null;
+  let apiReady = false;
+  let pendingVideoId = null;
+
+  const inputView = document.getElementById('input-view');
+  const playerView = document.getElementById('player-view');
+  const endView = document.getElementById('end-view');
+  const urlInput = document.getElementById('url-input');
+  const errorMsg = document.getElementById('error-msg');
+  const playBtn = document.getElementById('play-btn');
+  const stopBtn = document.getElementById('stop-btn');
+  const newTicketBtn = document.getElementById('new-ticket-btn');
+
+  function extractVideoId(url){
+    try{
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=)([\w-]{11})/,
+        /(?:youtu\.be\/)([\w-]{11})/,
+        /(?:youtube\.com\/embed\/)([\w-]{11})/,
+        /(?:youtube\.com\/shorts\/)([\w-]{11})/
+      ];
+      for(const p of patterns){
+        const m = url.match(p);
+        if(m) return m[1];
+      }
+    }catch(e){}
+    return null;
+  }
+
+  function showView(view){
+    inputView.style.display = 'none';
+    playerView.style.display = 'none';
+    endView.style.display = 'none';
+    view.style.display = 'block';
+  }
+
+  // Load YouTube IFrame API
+  const tag = document.createElement('script');
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+
+  window.onYouTubeIframeAPIReady = function(){
+    apiReady = true;
+    if(pendingVideoId){
+      startPlayer(pendingVideoId);
+      pendingVideoId = null;
+    }
+  };
+
+  function startPlayer(videoId){
+    if(!apiReady){
+      pendingVideoId = videoId;
+      return;
+    }
+    showView(playerView);
+
+    // Build the iframe manually (instead of letting the API auto-generate it)
+    // so we can force a referrerpolicy that satisfies YouTube's Referer check.
+    const box = document.getElementById('player-box');
+    box.innerHTML = '';
+    const iframe = document.createElement('iframe');
+    iframe.id = 'yt-player';
+    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+    iframe.setAttribute('allowfullscreen', '');
+    iframe.style.position = 'absolute';
+    iframe.style.inset = '0';
+    iframe.style.width = '100%';
+    iframe.style.height = '100%';
+    iframe.style.border = '0';
+
+    const params = new URLSearchParams({
+      enablejsapi: '1',
+      autoplay: '1',
+      rel: '0',
+      modestbranding: '1',
+      iv_load_policy: '3',
+      playsinline: '1',
+      controls: '1'
+    });
+    const origin = window.location.origin;
+    if(origin && origin !== 'null'){
+      params.set('origin', origin);
+    }
+    iframe.src = `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
+    box.appendChild(iframe);
+
+    player = new YT.Player('yt-player', {
+      events:{
+        onStateChange: onPlayerStateChange,
+        onError: onPlayerError
+      }
+    });
+  }
+
+  function onPlayerError(e){
+    let msg = '動画を再生できませんでした。';
+    if(e && e.data === 153){
+      msg = 'この環境ではYouTube側の制限(Referer情報)により再生できません。下の「別の方法で開く」の案内をご覧ください。';
+    }
+    errorMsg.textContent = msg;
+    showView(inputView);
+  }
+
+  function onPlayerStateChange(e){
+    if(e.data === YT.PlayerState.ENDED){
+      endShow();
+    }
+  }
+
+  function endShow(){
+    if(player && typeof player.destroy === 'function'){
+      player.destroy();
+    }
+    player = null;
+    const box = document.getElementById('player-box');
+    if(box) box.innerHTML = '';
+    showView(endView);
+  }
+
+  playBtn.addEventListener('click', () => {
+    const url = urlInput.value.trim();
+    const id = extractVideoId(url);
+    if(!id){
+      errorMsg.textContent = 'YouTubeのリンクを正しく貼ってください。';
+      return;
+    }
+    errorMsg.textContent = '';
+    startPlayer(id);
+  });
+
+  urlInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter') playBtn.click();
+  });
+
+  stopBtn.addEventListener('click', () => {
+    endShow();
+  });
+
+  newTicketBtn.addEventListener('click', () => {
+    urlInput.value = '';
+    errorMsg.textContent = '';
+    showView(inputView);
+  });
+</script>
+
+</body>
+</html>
